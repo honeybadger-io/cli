@@ -2,6 +2,7 @@ package cmd
 
 import (
 	"net/url"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -263,4 +264,64 @@ func TestFaultsAffectedUsersJSON(t *testing.T) {
 	require.NoError(t, err)
 	assert.Empty(t, s.only(t).Query)
 	assert.Contains(t, out, `"user": "jane@example.com"`)
+}
+
+func TestFaultsListPrintsWarningsToStderr(t *testing.T) {
+	args := []string{"faults", "list", "--project-id", "Xk9mZp", "--output", "json"}
+	plain, err := runCLI(t, v3Env(newV3Server(t, ok(faultsListBody))), args...)
+	require.NoError(t, err)
+
+	out, stderr, err := runCLIWithStderr(
+		t,
+		v3Env(newV3Server(t, ok(withWarning(faultsListBody)))),
+		args...)
+	require.NoError(t, err)
+	assert.Equal(t, rateLimitedWarningLine, stderr)
+	assert.Equal(t, plain, out)
+}
+
+func TestFaultsListPrintsNoWarningsWhenThereAreNone(t *testing.T) {
+	_, stderr, err := runCLIWithStderr(t, v3Env(newV3Server(t, ok(faultsListBody))),
+		"faults", "list", "--project-id", "Xk9mZp")
+	require.NoError(t, err)
+	assert.Equal(t, "", stderr)
+}
+
+func TestFaultsNoticesPrintsWarningsToStderr(t *testing.T) {
+	args := []string{
+		"faults",
+		"notices",
+		"--project-id",
+		"Xk9mZp",
+		"--id",
+		"Fk7pQ2",
+		"--output",
+		"json",
+	}
+	plain, err := runCLI(t, v3Env(newV3Server(t, ok(noticesBody))), args...)
+	require.NoError(t, err)
+
+	out, stderr, err := runCLIWithStderr(
+		t,
+		v3Env(newV3Server(t, ok(withWarning(noticesBody)))),
+		args...)
+	require.NoError(t, err)
+	assert.Equal(t, rateLimitedWarningLine, stderr)
+	assert.Equal(t, plain, out)
+}
+
+func TestFaultsCountsPrintsWarningsToStderr(t *testing.T) {
+	out, stderr, err := runCLIWithStderr(
+		t,
+		v3Env(newV3Server(t, ok(withWarning(faultSummaryBody)))),
+		"faults",
+		"counts",
+		"--project-id",
+		"Xk9mZp",
+		"--output",
+		"json",
+	)
+	require.NoError(t, err)
+	assert.Equal(t, rateLimitedWarningLine, stderr)
+	assert.Equal(t, 1, strings.Count(out, `"code": "error_rate_limited"`))
 }

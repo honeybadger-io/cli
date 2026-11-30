@@ -3,6 +3,7 @@ package cmd
 import (
 	"bytes"
 	"encoding/json"
+	"strings"
 	"testing"
 
 	"github.com/honeybadger-io/api-go/apiv3"
@@ -33,4 +34,10 @@ func TestPrintWarningsWritesOneLineEach(t *testing.T) {
 	assert.Equal(t, rateLimitedWarningLine+
 		"Warning (other): Second (2026-01-01T00:00:00Z to 2026-01-01T01:00:00Z)\n",
 		buf.String())
+}
+
+// withWarning adds a meta block holding the rate-limited warning to a v3
+// response body.
+func withWarning(body string) string {
+	return strings.TrimSuffix(body, "}") + `,"meta":{"warnings":[` + rateLimitedWarningJSON + `]}}`
 }
