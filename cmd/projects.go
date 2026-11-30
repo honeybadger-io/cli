@@ -246,29 +246,25 @@ var projectsOccurrencesCmd = &cobra.Command{
 		}
 		ctx := context.Background()
 
-		var series []apiv3.OccurrenceSeries
 		if projectID != "" {
 			one, err := client.Projects.Occurrences(ctx, projectID, options)
 			if err != nil {
 				return dataAPIError("get occurrence counts", err)
 			}
-			series = []apiv3.OccurrenceSeries{*one}
-		} else {
-			series, err = client.Projects.AccountOccurrences(ctx, options)
-			if err != nil {
-				return dataAPIError("get occurrence counts", err)
+			// JSON keeps the API's warnings (e.g. rate-limited drops) next
+			// to the series; the table shows the series alone.
+			if projectOutputFormat == "json" {
+				return printJSON(one)
 			}
+			return printOccurrenceTable(one.OccurrenceSeries, "")
 		}
 
+		series, err := client.Projects.AccountOccurrences(ctx, options)
+		if err != nil {
+			return dataAPIError("get occurrence counts", err)
+		}
 		if projectOutputFormat == "json" {
-			if projectID != "" {
-				return printJSON(series[0])
-			}
 			return printJSON(series)
-		}
-
-		if projectID != "" {
-			return printOccurrenceTable(series[0], "")
 		}
 		// One table per project, indented under its heading as v2 printed it.
 		for i, s := range series {

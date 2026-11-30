@@ -3,7 +3,7 @@ module github.com/honeybadger-io/cli
 go 1.27.0
 
 require (
-	github.com/honeybadger-io/api-go v0.12.0
+	github.com/honeybadger-io/api-go v0.14.0
 	github.com/oapi-codegen/nullable v1.2.0
 	github.com/shirou/gopsutil/v3 v3.24.5
 	github.com/spf13/cobra v1.10.2

@@ -192,6 +192,20 @@ func TestProjectsOccurrencesForOneProject(t *testing.T) {
 	assert.Contains(t, out, "2026-01-01T00:00:00Z  4")
 }
 
+func TestProjectsOccurrencesJSONKeepsWarnings(t *testing.T) {
+	s := newV3Server(
+		t,
+		ok(`{"data":{"project_id":"123","buckets":[{"timestamp":1767225600,"count":4}]},`+
+			`"meta":{"warnings":[{"code":"error_rate_limited","message":"Errors were dropped",`+
+			`"start_at":"2026-01-01T00:00:00Z","end_at":"2026-01-01T01:00:00Z"}]}}`),
+	)
+	out, err := runCLI(t, v3Env(s),
+		"projects", "occurrences", "--id", "123", "--output", "json")
+	require.NoError(t, err)
+	assert.Contains(t, out, `"project_id": "123"`)
+	assert.Contains(t, out, `"code": "error_rate_limited"`)
+}
+
 func TestProjectsReportsAndIntegrationsAreGone(t *testing.T) {
 	for _, c := range projectsCmd.Commands() {
 		assert.NotContains(t, []string{"reports", "integrations"}, c.Name())
