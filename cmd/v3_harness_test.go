@@ -107,6 +107,14 @@ var honeybadgerEnvVars = []string{
 // returns what it printed to stdout.
 func runCLI(t *testing.T, env cliEnv, args ...string) (string, error) {
 	t.Helper()
+	stdout, _, err := runCLIWithStderr(t, env, args...)
+	return stdout, err
+}
+
+// runCLIWithStderr is runCLI that also returns what the command wrote to
+// its stderr.
+func runCLIWithStderr(t *testing.T, env cliEnv, args ...string) (string, string, error) {
+	t.Helper()
 	home := t.TempDir()
 	t.Setenv("HOME", home)
 	t.Setenv("USERPROFILE", home) // os.UserHomeDir reads this on Windows
@@ -126,7 +134,7 @@ func runCLI(t *testing.T, env cliEnv, args ...string) (string, error) {
 	rootCmd.SetArgs(args)
 	err := rootCmd.Execute()
 	rootCmd.SetArgs(nil)
-	return stdout(), err
+	return stdout(), stderr.String(), err
 }
 
 // resetFlags puts every flag in the tree back to its default, since cobra
