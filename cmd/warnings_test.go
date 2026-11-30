@@ -41,3 +41,45 @@ func TestPrintWarningsWritesOneLineEach(t *testing.T) {
 func withWarning(body string) string {
 	return strings.TrimSuffix(body, "}") + `,"meta":{"warnings":[` + rateLimitedWarningJSON + `]}}`
 }
+
+func TestListCommandsPrintWarningsToStderr(t *testing.T) {
+	cases := []struct {
+		name string
+		body string
+		args []string
+	}{
+		{"alarms list", alarmsListBody, []string{"alarms", "list", "--project-id", "Xk9mZp"}},
+		{"alarms history", alarmHistoryBody, []string{
+			"alarms", "history", "--project-id", "Xk9mZp", "--id", "Qx7LmP2vRt9K",
+		}},
+		{"check-ins events", checkInEventsBody, []string{
+			"check-ins", "events", "--project-id", "Xk9mZp", "--id", "Ck1nAb",
+		}},
+		{
+			"deployments list",
+			deploysListBody,
+			[]string{"deployments", "list", "--project-id", "Xk9mZp"},
+		},
+		{"uptime outages", outagesBody, []string{
+			"uptime", "outages", "--project-id", "Xk9mZp", "--site-id", siteID,
+		}},
+		{"uptime checks", uptimeChecksBody, []string{
+			"uptime", "checks", "--project-id", "Xk9mZp", "--site-id", siteID,
+		}},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			plain, stderr, err := runCLIWithStderr(t, v3Env(newV3Server(t, ok(c.body))), c.args...)
+			require.NoError(t, err)
+			require.Equal(t, "", stderr)
+
+			out, stderr, err := runCLIWithStderr(
+				t,
+				v3Env(newV3Server(t, ok(withWarning(c.body)))),
+				c.args...)
+			require.NoError(t, err)
+			assert.Equal(t, rateLimitedWarningLine, stderr)
+			assert.Equal(t, plain, out)
+		})
+	}
+}

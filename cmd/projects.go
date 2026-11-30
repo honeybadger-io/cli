@@ -252,8 +252,8 @@ var projectsOccurrencesCmd = &cobra.Command{
 				return dataAPIError("get occurrence counts", err)
 			}
 			printWarnings(cmd.ErrOrStderr(), one.Warnings)
-			// JSON keeps the API's warnings (e.g. rate-limited drops) next
-			// to the series; the table shows the series alone.
+			// JSON also keeps the API's warnings next to the series on
+			// stdout; in both modes they are printed to stderr above.
 			if projectOutputFormat == "json" {
 				return printJSON(one)
 			}

@@ -35,7 +35,7 @@ var alarmsListCmd = &cobra.Command{
 	Long: `List all Insights alarms configured for a specific project.` + v3Reference(
 		"alarms/list-alarms",
 	),
-	RunE: func(_ *cobra.Command, _ []string) error {
+	RunE: func(cmd *cobra.Command, _ []string) error {
 		if err := resolveDataAPIProjectID(&alarmsProjectID); err != nil {
 			return err
 		}
@@ -49,6 +49,7 @@ var alarmsListCmd = &cobra.Command{
 		if err != nil {
 			return dataAPIError("list alarms", err)
 		}
+		printWarnings(cmd.ErrOrStderr(), response.Warnings)
 
 		if alarmsOutputFormat == "json" {
 			return printJSON(response.Data)
@@ -292,7 +293,7 @@ var alarmsHistoryCmd = &cobra.Command{
 	Short: "Get the trigger history for an alarm",
 	Long: `Get the trigger history for a specific Insights alarm, newest first,
 25 entries per page.` + v3Reference("alarms/list-alarm-history"),
-	RunE: func(_ *cobra.Command, _ []string) error {
+	RunE: func(cmd *cobra.Command, _ []string) error {
 		if err := resolveDataAPIProjectID(&alarmsProjectID); err != nil {
 			return err
 		}
@@ -314,6 +315,7 @@ var alarmsHistoryCmd = &cobra.Command{
 		if err != nil {
 			return dataAPIError("get alarm history", err)
 		}
+		printWarnings(cmd.ErrOrStderr(), response.Warnings)
 
 		if alarmsOutputFormat == "json" {
 			return printJSON(response.Data)
