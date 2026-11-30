@@ -234,7 +234,7 @@ var projectsOccurrencesCmd = &cobra.Command{
 		"projects/get-project-occurrences",
 		"projects/list-account-occurrences",
 	),
-	RunE: func(_ *cobra.Command, _ []string) error {
+	RunE: func(cmd *cobra.Command, _ []string) error {
 		client, err := newDataAPIClient()
 		if err != nil {
 			return err
@@ -251,6 +251,7 @@ var projectsOccurrencesCmd = &cobra.Command{
 			if err != nil {
 				return dataAPIError("get occurrence counts", err)
 			}
+			printWarnings(cmd.ErrOrStderr(), one.Warnings)
 			// JSON keeps the API's warnings (e.g. rate-limited drops) next
 			// to the series; the table shows the series alone.
 			if projectOutputFormat == "json" {
