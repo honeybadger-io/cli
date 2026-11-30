@@ -129,7 +129,7 @@ func runCLIWithStderr(t *testing.T, env cliEnv, args ...string) (string, string,
 
 	stdout := captureStdout(t)
 	var stderr bytes.Buffer
-	rootCmd.SetOut(&stderr)
+	rootCmd.SetOut(io.Discard) // keep cobra's stdout out of the stderr buffer
 	rootCmd.SetErr(&stderr)
 	rootCmd.SetArgs(args)
 	err := rootCmd.Execute()
