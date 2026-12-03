@@ -51,16 +51,16 @@ var insightsQueryCmd = &cobra.Command{
 
 Examples:
   # Query CPU usage
-  hb insights query --project-id Xk9mZp --query "SELECT AVG(used_percent) FROM report.system.cpu"
+  hb insights query --project-id Xk9mZp --query "filter event_type::str == \"report.system.cpu\" | stats avg(used_percent::float) as avg by host::str"
 
   # Query with timezone
-  hb insights query --project-id Xk9mZp --query "SELECT * FROM report.system.memory" --timezone "America/New_York"
+  hb insights query --project-id Xk9mZp --query "filter event_type::str == \"report.system.memory\" | stats avg(used_percent::float) as avg by bin(1h) as hour, host::str" --timezone "America/New_York"
 
   # Query the last 7 days
-  hb insights query --project-id Xk9mZp --query "SELECT * FROM report.system.disk" --ts P7D
+  hb insights query --project-id Xk9mZp --query "filter event_type::str == \"report.system.disk\" | stats max(used_percent::float) as max by host::str, mountpoint::str | sort max" --ts P7D
 
   # Restrict the query to specific streams (find IDs with 'hb streams list')
-  hb insights query --project-id Xk9mZp --query "fields @ts, @message" --stream-ids "a3f19c02b7de,b4e20d13c8ef"` + v3Reference("insights/run-insights-query"),
+  hb insights query --project-id Xk9mZp --query "fields @ts, @preview" --stream-ids "a3f19c02b7de,b4e20d13c8ef"` + v3Reference("insights/run-insights-query"),
 	RunE: func(cmd *cobra.Command, _ []string) error {
 		if err := resolveDataAPIProjectID(&insightsProjectID); err != nil {
 			return err
