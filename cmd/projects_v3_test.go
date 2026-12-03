@@ -288,3 +288,12 @@ func TestProjectsUpdateAcceptsATrailingNewline(t *testing.T) {
 	require.NoError(t, err)
 	assertJSONBody(t, `{"name":"New"}`, s.only(t).Body)
 }
+
+func TestProjectsOccurrencesPrintsWarningsToStderr(t *testing.T) {
+	s := newV3Server(t, ok(withWarning(
+		`{"data":{"project_id":"123","buckets":[{"timestamp":1767225600,"count":4}]}}`)))
+	out, stderr, err := runCLIWithStderr(t, v3Env(s), "projects", "occurrences", "--id", "123")
+	require.NoError(t, err)
+	assert.Equal(t, rateLimitedWarningLine, stderr)
+	assert.Contains(t, out, "2026-01-01T00:00:00Z  4")
+}

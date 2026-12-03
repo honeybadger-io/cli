@@ -72,7 +72,7 @@ var faultsListCmd = &cobra.Command{
 	Long: `List all faults for a specific project with optional filtering.` + v3Reference(
 		"faults/list-faults",
 	),
-	RunE: func(_ *cobra.Command, _ []string) error {
+	RunE: func(cmd *cobra.Command, _ []string) error {
 		if err := resolveDataAPIProjectID(&faultsProjectID); err != nil {
 			return err
 		}
@@ -89,6 +89,7 @@ var faultsListCmd = &cobra.Command{
 		if err != nil {
 			return dataAPIError("list faults", err)
 		}
+		printWarnings(cmd.ErrOrStderr(), response.Warnings)
 
 		if faultOutputFormat == "json" {
 			return printJSON(response.Data)
@@ -185,7 +186,7 @@ var faultsNoticesCmd = &cobra.Command{
 	Long: `List individual error occurrences (notices) for a specific fault, newest first.` + v3Reference(
 		"notices/list-notices",
 	),
-	RunE: func(_ *cobra.Command, _ []string) error {
+	RunE: func(cmd *cobra.Command, _ []string) error {
 		if err := resolveDataAPIProjectID(&faultsProjectID); err != nil {
 			return err
 		}
@@ -203,6 +204,7 @@ var faultsNoticesCmd = &cobra.Command{
 		if err != nil {
 			return dataAPIError("list notices", err)
 		}
+		printWarnings(cmd.ErrOrStderr(), response.Warnings)
 
 		if faultOutputFormat == "json" {
 			return printJSON(response.Data)
@@ -310,7 +312,7 @@ var faultsCountsCmd = &cobra.Command{
 	Long: `Get summary counts of faults grouped by environment and status.` + v3Reference(
 		"faults/get-fault-summary",
 	),
-	RunE: func(_ *cobra.Command, _ []string) error {
+	RunE: func(cmd *cobra.Command, _ []string) error {
 		if err := resolveDataAPIProjectID(&faultsProjectID); err != nil {
 			return err
 		}
@@ -324,6 +326,7 @@ var faultsCountsCmd = &cobra.Command{
 		if err != nil {
 			return dataAPIError("get fault counts", err)
 		}
+		printWarnings(cmd.ErrOrStderr(), summary.Warnings)
 
 		if faultOutputFormat == "json" {
 			return printJSON(summary)

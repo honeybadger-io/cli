@@ -118,3 +118,26 @@ func TestInsightsQueryRequiresAnAPIToken(t *testing.T) {
 	assert.Contains(t, err.Error(), "API Token is required")
 	assert.Empty(t, s.Requests())
 }
+
+func TestInsightsQueryPrintsWarningsToStderr(t *testing.T) {
+	args := []string{
+		"insights",
+		"query",
+		"--project-id",
+		"Xk9mZp",
+		"--query",
+		"fields @ts",
+		"--output",
+		"json",
+	}
+	plain, err := runCLI(t, v3Env(newV3Server(t, ok(insightsQueryBody))), args...)
+	require.NoError(t, err)
+
+	warned := strings.Replace(insightsQueryBody, `"meta":{"request_id":"req_q"}`,
+		`"meta":{"request_id":"req_q","warnings":[`+rateLimitedWarningJSON+`]}`, 1)
+	require.NotEqual(t, insightsQueryBody, warned)
+	out, stderr, err := runCLIWithStderr(t, v3Env(newV3Server(t, ok(warned))), args...)
+	require.NoError(t, err)
+	assert.Equal(t, rateLimitedWarningLine, stderr)
+	assert.Equal(t, plain, out)
+}

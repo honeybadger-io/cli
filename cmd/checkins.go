@@ -278,7 +278,7 @@ var checkinsEventsCmd = &cobra.Command{
 	Short: "List a check-in's events",
 	Long: `List a check-in's most recent events (reporting, missing, paused), newest first.
 JSON output includes each event's payload.` + v3Reference("check-ins/list-check-in-events"),
-	RunE: func(_ *cobra.Command, _ []string) error {
+	RunE: func(cmd *cobra.Command, _ []string) error {
 		if err := resolveDataAPIProjectID(&checkinsProjectID); err != nil {
 			return err
 		}
@@ -299,6 +299,7 @@ JSON output includes each event's payload.` + v3Reference("check-ins/list-check-
 		if err != nil {
 			return dataAPIError("list check-in events", err)
 		}
+		printWarnings(cmd.ErrOrStderr(), response.Warnings)
 
 		if checkinsOutputFormat == "json" {
 			return printJSON(response.Data)

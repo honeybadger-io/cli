@@ -43,7 +43,7 @@ Example:
   hb deployments list --project-id Xk9mZp --limit 100 --before <cursor>` + v3Reference(
 		"deploys/list-deploys",
 	),
-	RunE: func(_ *cobra.Command, _ []string) error {
+	RunE: func(cmd *cobra.Command, _ []string) error {
 		if err := resolveDataAPIProjectID(&deploymentsProjectID); err != nil {
 			return err
 		}
@@ -69,6 +69,7 @@ Example:
 		if err != nil {
 			return dataAPIError("list deployments", err)
 		}
+		printWarnings(cmd.ErrOrStderr(), response.Warnings)
 
 		if deploymentsOutputFormat == "json" {
 			if err := printJSON(response.Data); err != nil {

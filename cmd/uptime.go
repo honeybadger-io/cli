@@ -292,7 +292,7 @@ var uptimeOutagesCmd = &cobra.Command{
 	Long: `List outages recorded for a specific uptime monitoring site, newest first.` + v3Reference(
 		"uptime-sites/list-outages",
 	),
-	RunE: func(_ *cobra.Command, _ []string) error {
+	RunE: func(cmd *cobra.Command, _ []string) error {
 		if err := resolveDataAPIProjectID(&uptimeProjectID); err != nil {
 			return err
 		}
@@ -319,6 +319,7 @@ var uptimeOutagesCmd = &cobra.Command{
 		if err != nil {
 			return dataAPIError("list outages", err)
 		}
+		printWarnings(cmd.ErrOrStderr(), response.Warnings)
 
 		if uptimeOutputFormat == "json" {
 			return printJSON(response.Data)
@@ -359,7 +360,7 @@ var uptimeChecksCmd = &cobra.Command{
 	Long: `List individual uptime checks performed for a specific site, newest first.` + v3Reference(
 		"uptime-sites/list-uptime-checks",
 	),
-	RunE: func(_ *cobra.Command, _ []string) error {
+	RunE: func(cmd *cobra.Command, _ []string) error {
 		if err := resolveDataAPIProjectID(&uptimeProjectID); err != nil {
 			return err
 		}
@@ -386,6 +387,7 @@ var uptimeChecksCmd = &cobra.Command{
 		if err != nil {
 			return dataAPIError("list uptime checks", err)
 		}
+		printWarnings(cmd.ErrOrStderr(), response.Warnings)
 
 		if uptimeOutputFormat == "json" {
 			return printJSON(response.Data)
