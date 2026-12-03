@@ -49,8 +49,8 @@ golangci-lint run ./...
 
 Run lint and tests before every push. CI runs `go test -v -race ./...` on
 Linux, macOS and Windows, so don't assume Unix paths or line endings, and it
-lints with the latest golangci-lint. A lefthook pre-commit hook runs lint and
-tests (without `-race`) when Go files are staged.
+lints with the latest golangci-lint. The repo has no pre-commit hook, so run
+them yourself.
 
 `golangci-lint` also checks formatting (`gofumpt`, `gci`, `golines`). Fix what
 it reports instead of disabling the rule.
