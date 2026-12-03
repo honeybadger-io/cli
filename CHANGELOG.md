@@ -6,9 +6,16 @@ adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-03
+
 ### Added
 
 - `faults snooze` stops a fault's notifications for an hour, a day or a week (`--for`), or until 10, 100 or 1000 more occurrences (`--occurrences`); `faults unsnooze` turns them back on
+- API warnings print to stderr, one line each, before the result: for example, `Warning (error_rate_limited): ...` when errors were dropped while a project was rate limited, so a dip in counts isn't mistaken for fewer errors. Shown by `faults list`, `faults notices`, `faults counts`, `insights query`, `projects occurrences --id`, `alarms list`, `alarms history`, `check-ins events`, `deployments list`, `uptime outages` and `uptime checks`. Warnings go to stderr, so `--output json` stays valid JSON. When the API sends warnings, `faults counts` and `projects occurrences --id` also include them in their JSON as a `warnings` list
+
+### Fixed
+
+- `insights query --help` examples use BadgerQL instead of SQL, so they run as shown
 
 ## [0.11.0] - 2026-11-12
 
